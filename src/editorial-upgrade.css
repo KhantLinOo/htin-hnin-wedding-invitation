@@ -775,3 +775,53 @@
   .hero .invitation { width: calc(100vw - 20px); padding-inline: 7%; }
   .hero .invitation .hero-monogram { width: 164px; height: 140px; }
 }
+
+/* Crafto inspired mobile framing and condensed editorial section titles. */
+.section-head h2,
+.details-panel h2,
+.rsvp-heading h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: .015em;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+.lang-my .section-head h2,
+.lang-my .details-panel h2,
+.lang-my .rsvp-heading h2 {
+  font-family: 'Noto Sans Myanmar', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.7;
+  text-transform: none;
+}
+.intro .section-head h2 { font-size: clamp(32px, 4.6vw, 56px); }
+.story .section-head h2 { font-size: clamp(36px, 5vw, 60px); }
+
+@media (max-width: 760px) {
+  .nav-inner {
+    justify-content: flex-start;
+    padding-inline: 22px;
+  }
+  .nav .brand {
+    order: 0;
+    margin-right: auto;
+    font-size: 24px;
+  }
+  .nav .menu-toggle {
+    position: static;
+    right: auto;
+    order: 1;
+    width: 46px;
+    height: 46px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .62);
+  }
+  .mobile-menu {
+    border-top: 1px solid rgba(86, 63, 60, .08);
+  }
+  .lang-my .nav .brand { font-size: 22px; }
+  .lang-my .intro .section-head h2 { font-size: clamp(26px, 7vw, 38px); }
+  .lang-my .story .section-head h2 { font-size: clamp(28px, 7.5vw, 40px); }
+}
