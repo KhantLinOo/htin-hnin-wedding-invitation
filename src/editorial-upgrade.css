@@ -1,6 +1,6 @@
 /* A softer, editorial finish that keeps the invitation's established palette. */
 :root {
-  --editorial-paper: #fbf8f5;
+  --editorial-paper: #fcf8f3;
   --editorial-rose: #b77870;
   --editorial-line: #e8d8d3;
   --editorial-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
@@ -242,13 +242,14 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 8% 10%, rgba(255, 255, 255, .8), transparent 33%),
-    linear-gradient(145deg, #f7efeb 0%, #fbf8f5 58%, #f7f0ed 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .92), transparent 48%),
+    linear-gradient(155deg, #f8efeb 0%, #fcf8f3 53%, #f7eeea 100%);
 }
 
 .story:before,
 .story:after {
-  color: rgba(183, 120, 112, .1);
+  content: none;
+  display: none;
 }
 
 .story .section-head {
@@ -398,13 +399,18 @@
 }
 
 .rsvp {
-  background: #fbf8f5;
+  background:
+    radial-gradient(ellipse at 6% 10%, rgba(255, 255, 255, .86), transparent 44%),
+    linear-gradient(140deg, #f7eeeb 0%, #fcf8f3 54%, #f4e8e3 100%);
 }
 
 .rsvp-form {
+  background: rgba(255, 253, 250, .88);
   border-color: rgba(183, 120, 112, .18);
   box-shadow: 0 24px 65px rgba(67, 45, 40, .055);
 }
+
+.site { background-color: var(--editorial-paper); }
 
 .footer {
   background: #f7efeb;

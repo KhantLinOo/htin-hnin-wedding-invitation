@@ -55,8 +55,8 @@ function playNote(context: AudioContext, destination: AudioNode, note: number, s
 function composeLoop(context: AudioContext, destination: AudioNode, start: number) {
   melody.forEach((note, index) => {
     const at = start + index * beat
-    if (index % 6 === 0) playNote(context, destination, bass[index / 6], at, 2.4, 0.11)
-    playNote(context, destination, note, at, 2.05, 0.078)
+    if (index % 6 === 0) playNote(context, destination, bass[index / 6], at, 2.4, 0.19)
+    playNote(context, destination, note, at, 2.05, 0.16)
   })
 }
 
@@ -73,11 +73,18 @@ export default function LoveStoryMusic({ labels }: { labels: MusicLabels }) {
     if (playingRef.current || startingRef.current) return
     startingRef.current = true
     try {
-      const AudioContextClass = window.AudioContext
+      const AudioContextClass = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!AudioContextClass) throw new Error('Audio is unavailable')
       const context = contextRef.current ?? new AudioContextClass()
       contextRef.current = context
-      await context.resume()
+      // Prime Web Audio synchronously from the guest's tap. Mobile Safari can
+      // otherwise report a running player while keeping its output muted.
+      const unlock = context.createBufferSource()
+      unlock.buffer = context.createBuffer(1, 1, context.sampleRate)
+      unlock.connect(context.destination)
+      unlock.start(0)
+      const resume = context.resume()
+      await resume
 
       if (context.state === 'running' && loopRef.current === null) {
         const delay = context.createDelay(1)
@@ -87,9 +94,9 @@ export default function LoveStoryMusic({ labels }: { labels: MusicLabels }) {
         const piano = context.createGain()
         delay.delayTime.value = 0.26
         feedback.gain.value = 0.16
-        dry.gain.value = 0.72
-        wet.gain.value = 0.16
-        piano.gain.value = 0.72
+        dry.gain.value = 0.92
+        wet.gain.value = 0.2
+        piano.gain.value = 0.92
         pianoRef.current = piano
         delay.connect(feedback).connect(delay)
         delay.connect(wet).connect(context.destination)
