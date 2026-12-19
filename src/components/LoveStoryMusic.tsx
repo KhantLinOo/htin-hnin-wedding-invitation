@@ -66,30 +66,12 @@ export default function LoveStoryMusic({ labels }: { labels: MusicLabels }) {
   const contextRef = useRef<AudioContext | null>(null)
   const pianoRef = useRef<GainNode | null>(null)
   const loopRef = useRef<number | null>(null)
+  const playingRef = useRef(false)
+  const startingRef = useRef(false)
 
-  useEffect(() => () => {
-    if (loopRef.current !== null) window.clearInterval(loopRef.current)
-    void contextRef.current?.close()
-  }, [])
-
-  async function toggleMusic() {
-    if (playing) {
-      if (loopRef.current !== null) window.clearInterval(loopRef.current)
-      loopRef.current = null
-      setPlaying(false)
-      const context = contextRef.current
-      const piano = pianoRef.current
-      if (context && piano) {
-        piano.gain.cancelScheduledValues(context.currentTime)
-        piano.gain.setTargetAtTime(0.0001, context.currentTime, 0.055)
-        await new Promise(resolve => window.setTimeout(resolve, 220))
-        await context.close()
-      }
-      contextRef.current = null
-      pianoRef.current = null
-      return
-    }
-
+  async function startMusic() {
+    if (playingRef.current || startingRef.current) return
+    startingRef.current = true
     try {
       const AudioContextClass = window.AudioContext
       if (!AudioContextClass) throw new Error('Audio is unavailable')
@@ -120,13 +102,52 @@ export default function LoveStoryMusic({ labels }: { labels: MusicLabels }) {
         schedule()
         loopRef.current = window.setInterval(schedule, loopDuration * 1000)
       }
+      if (context.state !== 'running') throw new Error('Audio requires a user gesture')
       setUnavailable(false)
+      playingRef.current = true
       setPlaying(true)
     } catch {
       setUnavailable(true)
       setPlaying(false)
+    } finally {
+      startingRef.current = false
     }
   }
+
+  async function toggleMusic() {
+    if (!playingRef.current) return startMusic()
+    if (loopRef.current !== null) window.clearInterval(loopRef.current)
+    loopRef.current = null
+    playingRef.current = false
+    setPlaying(false)
+    const context = contextRef.current
+    const piano = pianoRef.current
+    if (context && piano) {
+      piano.gain.cancelScheduledValues(context.currentTime)
+      piano.gain.setTargetAtTime(0.0001, context.currentTime, 0.055)
+      await new Promise(resolve => window.setTimeout(resolve, 220))
+      await context.close()
+    }
+    contextRef.current = null
+    pianoRef.current = null
+  }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void startMusic(), 350)
+    const resumeAfterGesture = (event: Event) => {
+      if ((event.target as HTMLElement | null)?.closest('.music-toggle')) return
+      if (!playingRef.current) void startMusic()
+    }
+    window.addEventListener('pointerdown', resumeAfterGesture)
+    window.addEventListener('keydown', resumeAfterGesture)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', resumeAfterGesture)
+      window.removeEventListener('keydown', resumeAfterGesture)
+      if (loopRef.current !== null) window.clearInterval(loopRef.current)
+      void contextRef.current?.close()
+    }
+  }, [])
 
   return <div className={`story-music ${playing ? 'is-playing' : ''}`}>
     <button className="music-toggle" type="button" onClick={() => void toggleMusic()} aria-pressed={playing} aria-label={playing ? labels.pause : labels.play}>

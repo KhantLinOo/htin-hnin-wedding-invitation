@@ -6,6 +6,9 @@ import my from './i18n/translations/my'
 import Admin from './Admin'
 import { submitRsvp } from './services/firebaseRsvp'
 import LoveStoryMusic from './components/LoveStoryMusic'
+import groomChibi from './assets/groom-chibi.png'
+import brideChibi from './assets/bride-chibi.png'
+import coupleMonogram from './assets/monogram-hh.png'
 
 type Lang = 'en' | 'my'
 const dictionaries = { en, my }
@@ -99,6 +102,7 @@ function InvitationSite() {
           <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 47 + 13) % 90 + 5}%`, top: `${(i * 67 + 19) % 86 + 7}%`, width: `${i % 4 + 3}px`, height: `${i % 4 + 3}px`, animationDelay: `${i * -0.35}s` }} />)}</div>
           <div className="stamp"><span>HL ♥ HY</span><small>{t.hero.save}</small></div>
           <p className="invite-eyebrow">{t.hero.eyebrow}</p>
+          <img className="hero-monogram" src={coupleMonogram} alt="Floral gold H and H wedding monogram" />
           <h1 className="couple-names"><span className="name-groom">{wedding.groom}</span><small className="name-connector">{t.hero.and}</small><span className="name-bride">{wedding.bride}</span></h1>
           <div className="date-line"><i />{months}<i /></div>
           <div className="hero-loc">MAWLAMYINE · MYANMAR</div>
@@ -110,9 +114,9 @@ function InvitationSite() {
       <section className="intro section-pad" id="couple">
         <div className="section-head"><p className="kicker">{t.couple.kicker}</p><h2>{t.couple.title}</h2><span className="tiny-heart"><Heart size={15} fill="currentColor" /></span></div>
         <div className="couple-grid">
-          <article className="person groom"><div className="portrait-wrap"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80" alt="Portrait of the groom" loading="lazy"/><span className="portrait-num">01</span></div><div className="person-text"><span className="person-role">{t.couple.groom}</span><h3 className="profile-name name-groom">{wedding.groom}</h3><p>{t.couple.bioG}</p></div></article>
+          <article className="person groom"><div className="portrait-wrap chibi-portrait"><img src={groomChibi} alt="Cute illustrated chibi avatar of the groom" loading="lazy"/><span className="portrait-num">01</span></div><div className="person-text"><span className="person-role">{t.couple.groom}</span><h3 className="profile-name name-groom">{wedding.groom}</h3><p>{t.couple.bioG}</p></div></article>
           <div className="couple-amp">&</div>
-          <article className="person bride"><div className="portrait-wrap"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80" alt="Portrait of the bride" loading="lazy"/><span className="portrait-num">02</span></div><div className="person-text"><span className="person-role">{t.couple.bride}</span><h3 className="profile-name name-bride">{wedding.bride}</h3><p>{t.couple.bioB}</p></div></article>
+          <article className="person bride"><div className="portrait-wrap chibi-portrait"><img src={brideChibi} alt="Cute illustrated chibi avatar of the bride" loading="lazy"/><span className="portrait-num">02</span></div><div className="person-text"><span className="person-role">{t.couple.bride}</span><h3 className="profile-name name-bride">{wedding.bride}</h3><p>{t.couple.bioB}</p></div></article>
         </div>
       </section>
 
