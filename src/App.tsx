@@ -102,7 +102,6 @@ function InvitationSite() {
         <div className="hero-wash" />
         <div className="invitation">
           <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 47 + 13) % 90 + 5}%`, top: `${(i * 67 + 19) % 86 + 7}%`, width: `${i % 4 + 3}px`, height: `${i % 4 + 3}px`, animationDelay: `${i * -0.35}s` }} />)}</div>
-          <div className="stamp"><span>HL ♥ HY</span><small>{t.hero.save}</small></div>
           <p className="invite-eyebrow">{t.hero.eyebrow}</p>
           <img className="hero-monogram" src={coupleMonogram} alt="Floral gold H and H wedding monogram" />
           <div className="date-line"><i />{months}<i /></div>
