@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isWeddingAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'YOUR_GOOGLE_ADMIN_EMAIL'
+        && request.auth.token.email_verified == true;
+    }
+    match /rsvps/{responseId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'guests', 'attendance', 'meal', 'message', 'language', 'submittedAt'
+        ])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
+        && request.resource.data.guests is int && request.resource.data.guests >= 1 && request.resource.data.guests <= 6
+        && request.resource.data.attendance in ['accept', 'decline']
+        && request.resource.data.meal is string && request.resource.data.meal.size() <= 40
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1000
+        && request.resource.data.language in ['en', 'my']
+        && request.resource.data.submittedAt is timestamp;
+      allow read: if isWeddingAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
