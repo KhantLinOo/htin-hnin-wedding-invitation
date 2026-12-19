@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isWeddingAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'YOUR_GOOGLE_ADMIN_EMAIL'
+        && request.auth.token.email == 'khantlynn2012@gmail.com'
         && request.auth.token.email_verified == true;
     }
     match /rsvps/{responseId} {
