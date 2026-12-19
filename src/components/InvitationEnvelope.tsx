@@ -21,6 +21,7 @@ export default function InvitationEnvelope({ lang, onLanguageChange, onEnter }: 
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
+    window.scrollTo({ top: 0, behavior: 'instant' })
     document.body.style.overflow = 'hidden'
     trigger.current?.focus()
     return () => {
