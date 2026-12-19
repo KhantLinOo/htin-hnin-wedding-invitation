@@ -133,17 +133,10 @@ export default function LoveStoryMusic({ labels }: { labels: MusicLabels }) {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(() => void startMusic(), 350)
-    const resumeAfterGesture = (event: Event) => {
-      if ((event.target as HTMLElement | null)?.closest('.music-toggle')) return
-      if (!playingRef.current) void startMusic()
-    }
-    window.addEventListener('pointerdown', resumeAfterGesture)
-    window.addEventListener('keydown', resumeAfterGesture)
+    const startAfterInvitationOpens = () => { void startMusic() }
+    window.addEventListener('wedding-invitation:opened', startAfterInvitationOpens)
     return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('pointerdown', resumeAfterGesture)
-      window.removeEventListener('keydown', resumeAfterGesture)
+      window.removeEventListener('wedding-invitation:opened', startAfterInvitationOpens)
       if (loopRef.current !== null) window.clearInterval(loopRef.current)
       void contextRef.current?.close()
     }

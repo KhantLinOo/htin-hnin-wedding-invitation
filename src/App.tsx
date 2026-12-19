@@ -9,6 +9,7 @@ import LoveStoryMusic from './components/LoveStoryMusic'
 import groomChibi from './assets/groom-chibi.png'
 import brideChibi from './assets/bride-chibi.png'
 import coupleMonogram from './assets/monogram-hh.png'
+import InvitationEnvelope from './components/InvitationEnvelope'
 
 type Lang = 'en' | 'my'
 const dictionaries = { en, my }
@@ -30,6 +31,7 @@ function InvitationSite() {
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [notice, setNotice] = useState<'success' | 'invalid' | 'invalidEmail' | 'error' | ''>('')
   const [busy, setBusy] = useState(false)
+  const [invitationOpen, setInvitationOpen] = useState(false)
   const t = dictionaries[lang]
   const navLinks = [{ id: 'couple', label: t.nav.couple }, { id: 'timeline', label: t.nav.timeline }, { id: 'gallery', label: t.nav.gallery }, { id: 'people', label: t.nav.people }, { id: 'details', label: t.nav.location }, { id: 'rsvp', label: t.nav.rsvp }]
   const months = useMemo(() => lang === 'my' ? '၂၀၂၇ ခုနှစ်၊ ဧပြီလ ၂၄ ရက်' : wedding.date, [lang])
@@ -103,7 +105,6 @@ function InvitationSite() {
           <div className="stamp"><span>HL ♥ HY</span><small>{t.hero.save}</small></div>
           <p className="invite-eyebrow">{t.hero.eyebrow}</p>
           <img className="hero-monogram" src={coupleMonogram} alt="Floral gold H and H wedding monogram" />
-          <h1 className="couple-names"><span className="name-groom">{wedding.groom}</span><small className="name-connector">{t.hero.and}</small><span className="name-bride">{wedding.bride}</span></h1>
           <div className="date-line"><i />{months}<i /></div>
           <div className="hero-loc">MAWLAMYINE · MYANMAR</div>
         </div>
@@ -133,6 +134,7 @@ function InvitationSite() {
 
     <footer className="footer"><a href="#hero" className="footer-brand" onClick={e => { e.preventDefault(); jump('hero') }}>HL <Heart size={15} fill="currentColor" strokeWidth={0}/> HY</a><p>{t.footer.thanks}</p><span className="footer-date">{wedding.date} · {wedding.venue}</span><div className="footer-actions"><button className="top-button" onClick={() => jump('hero')} aria-label={t.footer.top}><ArrowUp size={17}/>{t.footer.top}</button><a href="#admin" className="admin-entry">{t.footer.admin}</a></div><small>© 2027 Htin Lin & Hnin Yadanar Oo · {t.footer.rights}</small></footer>
     {lightbox !== null && <div className="lightbox" role="dialog" aria-modal="true" aria-label="Wedding gallery" onClick={() => setLightbox(null)}><button className="lightbox-close" onClick={() => setLightbox(null)} aria-label={t.lightbox.close}><X/></button><button className="lightbox-arrow prev" onClick={e => { e.stopPropagation(); setLightbox((lightbox + wedding.gallery.length - 1) % wedding.gallery.length) }} aria-label={t.lightbox.previous}><ArrowLeft/></button><img src={wedding.gallery[lightbox]} alt={`Wedding memory ${lightbox + 1}`} onClick={e => e.stopPropagation()}/><button className="lightbox-arrow next" onClick={e => { e.stopPropagation(); setLightbox((lightbox + 1) % wedding.gallery.length) }} aria-label={t.lightbox.next}><ArrowRight/></button><span className="lightbox-counter">{String(lightbox + 1).padStart(2,'0')} / {String(wedding.gallery.length).padStart(2,'0')}</span></div>}
+    {!invitationOpen && <InvitationEnvelope lang={lang} onLanguageChange={setLang} onEnter={() => setInvitationOpen(true)} />}
   </div>
 }
 
