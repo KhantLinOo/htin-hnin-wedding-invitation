@@ -6,6 +6,11 @@ service cloud.firestore {
         && request.auth.token.email == 'khantlynn2012@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    function isApprovedCouple() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/coupleMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/coupleMembers/$(request.auth.uid)).data.approved == true;
+    }
     match /rsvps/{responseId} {
       allow create: if request.resource.data.keys().hasOnly([
           'name', 'email', 'phone', 'guests', 'attendance', 'meal', 'message', 'language', 'submittedAt'
@@ -19,8 +24,22 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() <= 1000
         && request.resource.data.language in ['en', 'my']
         && request.resource.data.submittedAt is timestamp;
-      allow read: if isWeddingAdmin();
+      allow read: if isWeddingAdmin() || isApprovedCouple();
       allow update, delete: if false;
+    }
+    match /coupleMembers/{memberId} {
+      allow read: if isWeddingAdmin();
+      allow create: if isWeddingAdmin()
+        && request.resource.data.keys().hasOnly(['username', 'approved', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.approved is bool
+        && request.resource.data.createdAt is timestamp;
+      allow update: if isWeddingAdmin()
+        && request.resource.data.keys().hasOnly(['username', 'approved', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.approved is bool
+        && request.resource.data.createdAt is timestamp;
+      allow delete: if false;
     }
   }
 }
