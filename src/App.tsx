@@ -56,6 +56,7 @@ export default function App() {
   }
 
   return <div className={`site ${lang === 'my' ? 'lang-my' : 'lang-en'}`}>
+    <div className="particle-field" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 9) % 96}%`, top: `${(i * 59 + 7) % 95}%`, width: `${i % 3 + 3}px`, height: `${i % 3 + 3}px`, animationDelay: `${i * -0.7}s`, animationDuration: `${6 + i % 5}s` }} />)}</div>
     <header className="nav" id="hero">
       <div className="nav-inner">
         <nav className="nav-side nav-left" aria-label="Primary navigation">{navLinks.slice(0, 3).map(({id,label}) => <a className={active === id ? 'active' : ''} href={`#${id}`} key={id} onClick={e => { e.preventDefault(); jump(id) }}>{label}</a>)}</nav>
@@ -73,7 +74,7 @@ export default function App() {
         <div className="hero-photo" role="img" aria-label="A couple celebrating their wedding by the sea" />
         <div className="hero-wash" />
         <div className="invitation">
-          <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
+          <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 47 + 13) % 90 + 5}%`, top: `${(i * 67 + 19) % 86 + 7}%`, width: `${i % 4 + 3}px`, height: `${i % 4 + 3}px`, animationDelay: `${i * -0.35}s` }} />)}</div>
           <div className="stamp"><span>HL ♥ HY</span><small>{t.hero.save}</small></div>
           <p className="invite-eyebrow">{t.hero.eyebrow}</p>
           <h1><span>{wedding.groom}</span><small>{t.hero.and}</small><span>{wedding.bride}</span></h1>
