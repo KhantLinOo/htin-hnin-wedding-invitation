@@ -136,3 +136,14 @@ button,.gallery-item,.menu-toggle{touch-action:manipulation}
   .lang-my .invitation h1 span:last-child{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.particle-field i,.confetti i{animation:none;transform:none}}
+/* Mobile hero: keep the invitation close to the header and let the photograph
+   continue behind it instead of leaving an empty viewport-sized band. */
+@media(max-width:760px){
+  .hero{height:auto;min-height:0;padding:24px 0 58px;}
+  .invitation h1{gap:0;}
+  .invitation h1 span:first-child{font-family:var(--display);font-weight:600;letter-spacing:.035em;line-height:1.08;}
+  .invitation h1 small{font-family:var(--serif);font-style:italic;font-size:12px;letter-spacing:.2em;}
+  .invitation h1 span:last-child{font-family:var(--serif);font-weight:600;font-style:italic;letter-spacing:-.035em;line-height:1.15;}
+  .lang-my .invitation h1 span:first-child,.lang-my .invitation h1 span:last-child{font-family:'Noto Sans Myanmar',sans-serif;font-style:normal;letter-spacing:0;}
+}
+@media(max-width:360px){.hero{padding-top:18px;padding-bottom:54px}}

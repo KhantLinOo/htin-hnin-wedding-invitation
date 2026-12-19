@@ -3,11 +3,22 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Heart, Menu, X } from 'lucid
 import { wedding } from './config/wedding'
 import en from './i18n/translations/en'
 import my from './i18n/translations/my'
+import Admin from './Admin'
 
 type Lang = 'en' | 'my'
 const dictionaries = { en, my }
 
 export default function App() {
+  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === '#admin')
+  useEffect(() => {
+    const syncRoute = () => setAdminRoute(window.location.hash === '#admin')
+    window.addEventListener('hashchange', syncRoute)
+    return () => window.removeEventListener('hashchange', syncRoute)
+  }, [])
+  return adminRoute ? <Admin /> : <InvitationSite />
+}
+
+function InvitationSite() {
   const [lang, setLang] = useState<Lang>(() => localStorage.getItem('wedding-language') === 'my' ? 'my' : 'en')
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('hero')
@@ -42,16 +53,23 @@ export default function App() {
     window.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
   }, [lightbox])
-  const jump = (id: string) => { setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }) }
+  const jump = (id: string) => {
+    setMenuOpen(false)
+    if (id === 'hero') {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+      return
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setNotice('')
     const form = e.currentTarget, data = Object.fromEntries(new FormData(form).entries())
     if (!String(data.name || '').trim()) { setNotice('invalid'); return }
     if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email))) { setNotice('invalidEmail'); return }
     const endpoint = import.meta.env.VITE_RSVP_ENDPOINT as string | undefined
-    if (!endpoint) { setNotice('success'); return }
+    if (!endpoint) { setNotice('error'); return }
     setBusy(true)
-    try { const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, language: lang }) }); if (!response.ok) throw new Error(); setNotice('success'); form.reset() }
+    try { const response = await fetch(`${endpoint.replace(/\/$/, '')}/api/rsvp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, language: lang }) }); if (!response.ok) throw new Error(); setNotice('success'); form.reset() }
     catch { setNotice('error') } finally { setBusy(false) }
   }
 
@@ -96,13 +114,13 @@ export default function App() {
 
       <section className="story section-pad" id="timeline"><div className="section-head"><p className="kicker">{t.story.kicker}</p><h2>{t.story.title}</h2><p className="section-sub">{t.story.sub}</p></div><div className="timeline">{t.story.events.map((item, i) => <article className={`timeline-item ${i % 2 ? 'right' : ''}`} key={item.title}><div className="timeline-dot"><span>{String(i + 1).padStart(2, '0')}</span></div><div className="timeline-copy"><span className="timeline-date">{item.date}</span><h3>{item.title}</h3><p>{item.desc}</p></div></article>)}</div></section>
 
-      <section className="gallery section-pad" id="gallery"><div className="section-head"><p className="kicker">{t.gallery.kicker}</p><h2>{t.gallery.title}</h2><p className="section-sub">{t.gallery.sub}</p></div><div className="gallery-grid">{wedding.gallery.map((url, i) => <button className={`gallery-item gallery-${i + 1}`} key={url} onClick={() => setLightbox(i)} aria-label={`Open photograph ${i + 1}`}><img src={url} alt={`Wedding memory ${i + 1}`} loading="lazy"/><span>0{i + 1}</span></button>)}</div></section>
+      <section className="gallery section-pad" id="gallery"><div className="section-head"><p className="kicker">{t.gallery.kicker}</p><h2>{t.gallery.title}</h2><p className="section-sub">{t.gallery.sub}</p></div><div className="gallery-grid">{wedding.gallery.map((url, i) => <button className={`gallery-item gallery-${i + 1}`} key={`${url}-${i}`} onClick={() => setLightbox(i)} aria-label={`Open photograph ${i + 1}`}><img src={url} alt={`Wedding memory ${i + 1}`} loading="lazy"/><span>0{i + 1}</span></button>)}</div></section>
 
       <section className="people section-pad" id="people"><div className="section-head"><p className="kicker">{t.people.kicker}</p><h2>{t.people.title}</h2><p className="section-sub">{t.people.sub}</p></div><div className="people-layout"><img src={wedding.couple} alt="A couple sharing a joyful moment" loading="lazy"/><div className="people-copy"><article><span className="person-role">01 — {t.people.family}</span><h3>{t.people.family}</h3><p>{t.people.familyText}</p></article><article><span className="person-role">02 — {t.people.friends}</span><h3>{t.people.friends}</h3><p>{t.people.friendsText}</p></article><Heart className="people-heart" size={23} /></div></div></section>
 
       <section className="details section-pad" id="details"><div className="details-photo" role="img" aria-label="Romantic wedding venue by the water"/><div className="details-panel"><p className="kicker">{t.details.kicker}</p><h2>{t.details.title}</h2><div className="detail-date">{months}</div><div className="detail-rule"/><dl><div><dt>{t.details.time}</dt><dd>{wedding.ceremony}</dd></div><div><dt>{t.details.reception}</dt><dd>{wedding.reception}</dd></div><div><dt>{t.details.venue}</dt><dd>{wedding.venue}<small>{wedding.address}</small></dd></div><div><dt>{t.details.dress}</dt><dd>{t.details.dressValue}</dd></div></dl><a className="outline-link" href={wedding.mapsUrl} target="_blank" rel="noreferrer">{t.details.directions}<ArrowRight size={16}/></a><p className="detail-note">{t.details.note}</p></div></section>
 
-      <section className="rsvp section-pad" id="rsvp"><div className="rsvp-heading"><p className="kicker">{t.rsvp.kicker}</p><h2>{t.rsvp.title}</h2><p>{t.rsvp.sub}</p><div className="rsvp-flower">✳</div></div><form className="rsvp-form" onSubmit={submit} noValidate><label>{t.rsvp.name}<input name="name" autoComplete="name" required/></label><div className="form-row"><label>{t.rsvp.email}<input name="email" type="email" autoComplete="email"/></label><label>{t.rsvp.phone}<input name="phone" type="tel" autoComplete="tel"/></label></div><div className="form-row"><label>{t.rsvp.guests}<select name="guests" defaultValue="1">{[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}</select></label><label>{t.rsvp.meal}<select name="meal" defaultValue=""><option value="">{t.rsvp.mealOptions}</option><option value="standard">{t.rsvp.standard}</option><option value="vegetarian">{t.rsvp.vegetarian}</option></select></label></div><fieldset><legend>{t.rsvp.attendance}</legend><label className="radio-choice"><input type="radio" name="attendance" value="accept" defaultChecked/><span>{t.rsvp.yes}</span></label><label className="radio-choice"><input type="radio" name="attendance" value="decline"/><span>{t.rsvp.no}</span></label></fieldset><label>{t.rsvp.message}<textarea name="message" rows={3} placeholder={t.rsvp.placeholder}/></label><div className="form-bottom"><button className="submit-button" disabled={busy}>{busy ? t.rsvp.sending : t.rsvp.submit}<ArrowRight size={16}/></button><button type="button" className="decline-button" onClick={() => { const f = document.querySelector<HTMLInputElement>('input[name="attendance"][value="decline"]'); if (f) f.checked = true; document.querySelector<HTMLFormElement>('.rsvp-form')?.requestSubmit() }}>{t.rsvp.decline}</button></div>{notice && <p className={`form-notice ${notice}`} role="status">{notice === 'invalid' ? t.rsvp.required : notice === 'invalidEmail' ? t.rsvp.invalidEmail : notice === 'error' ? t.rsvp.error : <>{t.rsvp.success}<br/><small>{import.meta.env.VITE_RSVP_ENDPOINT ? '' : t.rsvp.backend}</small></>}</p>}</form></section>
+      <section className="rsvp section-pad" id="rsvp"><div className="rsvp-heading"><p className="kicker">{t.rsvp.kicker}</p><h2>{t.rsvp.title}</h2><p>{t.rsvp.sub}</p><div className="rsvp-flower">✳</div></div><form className="rsvp-form" onSubmit={submit} noValidate><label>{t.rsvp.name}<input name="name" autoComplete="name" required/></label><div className="form-row"><label>{t.rsvp.email}<input name="email" type="email" autoComplete="email"/></label><label>{t.rsvp.phone}<input name="phone" type="tel" autoComplete="tel"/></label></div><div className="form-row"><label>{t.rsvp.guests}<select name="guests" defaultValue="1">{[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}</select></label><label>{t.rsvp.meal}<select name="meal" defaultValue=""><option value="">{t.rsvp.mealOptions}</option><option value="standard">{t.rsvp.standard}</option><option value="vegetarian">{t.rsvp.vegetarian}</option></select></label></div><fieldset><legend>{t.rsvp.attendance}</legend><label className="radio-choice"><input type="radio" name="attendance" value="accept" defaultChecked/><span>{t.rsvp.yes}</span></label><label className="radio-choice"><input type="radio" name="attendance" value="decline"/><span>{t.rsvp.no}</span></label></fieldset><label>{t.rsvp.message}<textarea name="message" rows={3} placeholder={t.rsvp.placeholder}/></label><div className="form-bottom"><button className="submit-button" disabled={busy}>{busy ? t.rsvp.sending : t.rsvp.submit}<ArrowRight size={16}/></button><button type="button" className="decline-button" onClick={() => { const f = document.querySelector<HTMLInputElement>('input[name="attendance"][value="decline"]'); if (f) f.checked = true; document.querySelector<HTMLFormElement>('.rsvp-form')?.requestSubmit() }}>{t.rsvp.decline}</button></div>{notice && <p className={`form-notice ${notice}`} role="status">{notice === 'invalid' ? t.rsvp.required : notice === 'invalidEmail' ? t.rsvp.invalidEmail : t.rsvp.error}</p>}</form></section>
     </main>
 
     <footer className="footer"><a href="#hero" className="footer-brand" onClick={e => { e.preventDefault(); jump('hero') }}>HL <Heart size={15} fill="currentColor" strokeWidth={0}/> HY</a><p>{t.footer.thanks}</p><span className="footer-date">{wedding.date} · {wedding.venue}</span><button className="top-button" onClick={() => jump('hero')} aria-label={t.footer.top}><ArrowUp size={17}/>{t.footer.top}</button><small>© 2027 Htin Lin & Hnin Yadanar Oo · {t.footer.rights}</small></footer>

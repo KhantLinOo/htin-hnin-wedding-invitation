@@ -1,0 +1,9 @@
+name = "htin-hnin-wedding-rsvp"
+main = "worker.ts"
+compatibility_date = "2026-12-19"
+
+[vars]
+GOOGLE_CLIENT_ID = "set-in-cloudflare-dashboard"
+ADMIN_EMAIL = "set-in-cloudflare-dashboard"
+SHEET_ID = "set-in-cloudflare-dashboard"
+ALLOWED_ORIGINS = "https://khantlinoo.github.io,http://localhost:5173"
